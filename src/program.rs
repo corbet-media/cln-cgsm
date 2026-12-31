@@ -1,5 +1,6 @@
 //! The program folder, brief schema, all-faults-at-once validation, and rough placeholder scene.
 
+use cgs::faces::Fonts;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Component, Path, PathBuf};
 
@@ -820,6 +821,42 @@ impl Folder {
             Err(e) => Err(Refusal::unavailable(format!("{}: {e}", path.display()))),
         }
     }
+}
+
+/// Where the page finds the design's faces, below the program's folder.
+pub const FACES_DIR: &str = "design-fonts";
+
+/// Adds the faces as files of the program and declares them in `index.html`. The script asks for
+/// every one at once: the engine waits for fonts that are loading, not for one that nothing has
+/// drawn with yet, so a frame never shows the stand-in of a face that comes later.
+pub fn add_faces(files: &mut BTreeMap<String, Vec<u8>>, fonts: &Fonts) -> Result<()> {
+    let css = fonts.css(FACES_DIR);
+    for face in fonts.all().iter().flat_map(|font| &font.faces) {
+        let path = format!("{FACES_DIR}/{}", face.file);
+        if css.contains(&path) {
+            files.insert(path, face.bytes.to_vec());
+        }
+    }
+    let html = files
+        .get("index.html")
+        .and_then(|bytes| std::str::from_utf8(bytes).ok())
+        .ok_or_else(|| Refusal::invalid("index.html is not UTF-8 text"))?;
+    let head = format!(
+        "<style>\n{css}</style>\n<script>document.fonts.forEach((f) => f.load());</script>\n"
+    );
+    // Before the scene's own styles where there is a head, else before the film's element.
+    let lower = html.to_ascii_lowercase();
+    let at = lower
+        .find("<head>")
+        .map(|at| at + "<head>".len())
+        .or_else(|| lower.find("<div"))
+        .unwrap_or(0);
+    let mut out = String::with_capacity(html.len() + head.len());
+    out.push_str(&html[..at]);
+    out.push_str(&head);
+    out.push_str(&html[at..]);
+    files.insert("index.html".to_owned(), out.into_bytes());
+    Ok(())
 }
 
 /// Encodes raw scene files into `ProgramFile` entries (`Text` for UTF-8, `Base64` otherwise).

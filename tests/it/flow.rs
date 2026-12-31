@@ -352,6 +352,9 @@ kinds = ["motion.film"]
         catalog: ToolCatalog,
     }
     impl Generator for WithInventedTool {
+        fn takes_files(&self) -> bool {
+            true
+        }
         fn declaration(&self) -> cgs::noun::Declaration {
             self.inner.declaration()
         }
@@ -482,4 +485,29 @@ kinds = ["motion.film"]
         "{cand_tools:?}"
     );
     assert!(cand_tools.iter().any(|t| t == "invented"), "{cand_tools:?}");
+}
+
+#[test]
+fn the_page_is_given_the_designs_faces_as_files() {
+    let design = crate::common::with_fonts(&json!({
+        "contract": 1,
+        "query": { "kind": "motion.film" },
+        "layers": [],
+        "pieces": [],
+        "entries": {}
+    }));
+    let fonts = cgs::faces::Fonts::new(&design, &Default::default()).unwrap();
+    let html = "<!doctype html><html><head><style>body{}</style></head><body><div id=\"film\"></div></body></html>";
+    let mut files =
+        std::collections::BTreeMap::from([("index.html".to_owned(), html.as_bytes().to_vec())]);
+    cgsm::program::add_faces(&mut files, &fonts).unwrap();
+    // index.html and the three faces.
+    assert_eq!(files.len(), 4);
+    let page = String::from_utf8(files["index.html"].clone()).unwrap();
+    assert!(page.contains("<head><style>\n@font-face"), "{page}");
+    assert!(page.contains("font-family:\"Noto Sans Mono\""), "{page}");
+    for path in files.keys().filter(|path| *path != "index.html") {
+        assert!(path.starts_with("design-fonts/"), "{path}");
+        assert!(page.contains(path.as_str()), "{path}");
+    }
 }

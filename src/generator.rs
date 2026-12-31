@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 
 use cgs::cal::convention::agent::ApprovalId;
 use cgs::descriptions::Uses;
+use cgs::faces::Fonts;
 use cgs::kit::{Check, Generator, InputBlob, Made, MadeCaption, MadeOutput, Make, PartsCall};
 use cgs::noun::{
     Amount, By, Declaration, Determinism, Input, KindDecl, Mark, MarkDecl, MarkKind, MarkPosition,
@@ -619,6 +620,10 @@ impl Generator for Motion {
         Ok(Some(MISTAKES_MD.to_owned()))
     }
 
+    fn takes_files(&self) -> bool {
+        true
+    }
+
     fn checks(&self) -> Vec<Box<dyn Check>> {
         checks::all_in(self.sandbox)
     }
@@ -635,7 +640,7 @@ impl Generator for Motion {
         })?;
         let brief = Brief::from_map(&make.order.brief)?;
         let less_far: BTreeSet<String> = tool.spec().uses.less_far.keys().cloned().collect();
-        let style = ResolvedMotionStyle::resolve_for_order_with_less_far(
+        let mut style = ResolvedMotionStyle::resolve_for_order_with_less_far(
             make.entries,
             make.person_words,
             make.order.rough,
@@ -643,6 +648,17 @@ impl Generator for Motion {
             &less_far,
             make.design.usual(),
         )?;
+        // The page gets the design's faces as files. The family taken stands first in each list,
+        // so that a scene that asks `DESIGN.look` for its face gets one that is there.
+        let fonts = Fonts::new(make.design, make.inputs)?;
+        let mut adjustments = Vec::new();
+        for (field, list) in [
+            ("look.display-face", &mut style.look.display_face),
+            ("look.body-face", &mut style.look.body_face),
+            ("look.mono-face", &mut style.look.mono_face),
+        ] {
+            adjustments.extend(fonts.take(field, list)?);
+        }
         let film = brief.resolve_film(&style, make.order.rough)?;
 
         let work = TempDir::new("work")?;
@@ -751,7 +767,7 @@ impl Generator for Motion {
             by: By::CODE,
             used_fields: style.used_fields,
             not_followed: style.not_followed,
-            adjustments: Vec::new(),
+            adjustments,
             check_results: Vec::new(),
             marks,
         };
@@ -783,6 +799,7 @@ impl Generator for Motion {
             obj.insert("parts".to_owned(), Value::Object(contracted.parts_design));
         }
         made.settings.insert("design".to_owned(), design.clone());
+        program::add_faces(&mut files, &fonts)?;
 
         let quality = if make.order.rough {
             Quality::Draft

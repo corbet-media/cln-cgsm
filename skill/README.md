@@ -21,6 +21,7 @@ description: Make deterministic motion films (MP4, poster PNG, WebVTT captions) 
 - Put `index.html` (with `<div id="film">`) plus `.css`, `.js`, and `assets/` under `program`. Hidden files, symlinks, and external URLs are refused.
 - Every frame is rendered independently in parallel and out of order: compute all positions, sizes, colours, and visibility strictly as pure functions of `t` (seconds). Never use `Math.random`, `Date`, `performance.now`, `requestAnimationFrame`, `setTimeout`, `.animate()`, CSS `transition`/`animation`/`@keyframes`, SVG `<animate>`, or `fetch`.
 - Read resolved `cds` styling tokens from `window.DESIGN`, spoken/title copy from `window.WORDS`, and contracted part assets + marks from `window.DESIGN.parts["<role>"]`.
+- The page is given the design's faces: their files stand in `design-fonts/`, declared with `@font-face` under their family names. Set text in `DESIGN.look.displayFace`, `bodyFace` or `monoFace` (the first name is a family that is there; a family without a file is replaced and told in `adjustments`). A generic name such as `sans-serif` is still the machine's font.
 
 ## Brief, `cds`, `parts`, and `rough`
 

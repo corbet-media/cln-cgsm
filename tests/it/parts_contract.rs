@@ -1363,8 +1363,7 @@ fn part_preflight_refuses_cycles_blank_words_cost_ceiling_and_cross_store_markup
         run: None,
         key: cgs::cal::convention::agent::IdempotencyKey::new("test/cycle").unwrap(),
     };
-    let door1 =
-        cgs::door::FileDoor::new(crate::common::repository("tests/it/fixtures/bundle.json"));
+    let door1 = crate::common::fixture_door();
     let mut env1 = cgs::kit::Env::new(&world1.store, &sink1, &door1, ctx1);
     env1.parts = Some(&parts1);
     env1.tools = Some(&tools1);
@@ -1408,8 +1407,7 @@ fn part_preflight_refuses_cycles_blank_words_cost_ceiling_and_cross_store_markup
         run: None,
         key: cgs::cal::convention::agent::IdempotencyKey::new("test/cost").unwrap(),
     };
-    let door2 =
-        cgs::door::FileDoor::new(crate::common::repository("tests/it/fixtures/bundle.json"));
+    let door2 = crate::common::fixture_door();
     let mut env2 = cgs::kit::Env::new(&world2.store, &sink2, &door2, ctx2);
     env2.parts = Some(&parts2);
     env2.tools = Some(&tools2);
@@ -1516,8 +1514,7 @@ fn part_preflight_refuses_cycles_blank_words_cost_ceiling_and_cross_store_markup
         run: None,
         key: cgs::cal::convention::agent::IdempotencyKey::new("test/nolim").unwrap(),
     };
-    let door6 =
-        cgs::door::FileDoor::new(crate::common::repository("tests/it/fixtures/bundle.json"));
+    let door6 = crate::common::fixture_door();
     let models6 = cgs::parts::LocalParts::new(); // unused; world6 has DummyModels? Wait, pass DummyModels!
     drop(models6);
     let out_nolim = {
@@ -1580,8 +1577,7 @@ fn part_preflight_refuses_cycles_blank_words_cost_ceiling_and_cross_store_markup
         run: None,
         key: cgs::cal::convention::agent::IdempotencyKey::new("test/roughpaid").unwrap(),
     };
-    let door7 =
-        cgs::door::FileDoor::new(crate::common::repository("tests/it/fixtures/bundle.json"));
+    let door7 = crate::common::fixture_door();
     let err_rp = {
         struct LocalDummyModels;
         impl cgs::models::Models for LocalDummyModels {
