@@ -13,11 +13,12 @@ use cgs_tone::{CheckOptions, CheckOutcome, ToneSetting, WrittenFor};
 use serde_json::Value;
 
 use crate::measure::{self, CadenceVerdict, FrameProbe};
-use crate::process::TempDir;
 use crate::program::{Brief, is_visual_part_kind};
 use crate::sound::SoundReport;
 use crate::style::{ResolvedMotionStyle, StereoWidth, parse_aspect};
 use crate::usual;
+use cgs::noun::cdsq_answer as ans;
+use cgs::process::TempDir;
 
 /// Id and reason code of each check.
 pub const CHECKS: [(&str, ReasonCode); 21] = [
@@ -46,14 +47,6 @@ pub const CHECKS: [(&str, ReasonCode); 21] = [
 
 /// The longest a film may show one single colour, in seconds.
 const EMPTY_SECONDS: f64 = 0.5;
-
-fn ans(category: &str, field: &str, measure: &str) -> CdsqAnswer {
-    CdsqAnswer {
-        category: category.to_owned(),
-        field: field.to_owned(),
-        measure: Some(measure.to_owned()),
-    }
-}
 
 fn tone_cdsq_id(id: &str) -> Option<&'static str> {
     match id {
@@ -88,14 +81,7 @@ pub fn cdsq_answers(id: &str) -> Vec<CdsqAnswer> {
 }
 
 pub fn declared() -> Vec<CheckDecl> {
-    CHECKS
-        .iter()
-        .map(|&(id, code)| CheckDecl {
-            id: id.to_owned(),
-            code,
-            answers: cdsq_answers(id),
-        })
-        .collect()
+    cgs::noun::declared_checks(&CHECKS, cdsq_answers)
 }
 
 struct MotionCheck {
@@ -787,7 +773,7 @@ pub fn evaluate_in_with_less_far(
         "m.captions" => {
             for track in &made.captions {
                 if let Err(why) =
-                    measure::check_vtt(&String::from_utf8_lossy(&track.bytes), film.seconds)
+                    cgs::vtt::check(&String::from_utf8_lossy(&track.bytes), film.seconds)
                 {
                     return fault(
                         format!("captions {}: {why}", track.language),

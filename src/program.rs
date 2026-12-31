@@ -12,6 +12,7 @@ use serde_json::{Map, Value, json};
 
 use crate::style::{ResolvedMotionStyle, parse_aspect};
 use crate::{Refusal, Result};
+pub use cgs::rights::OwnRights as BriefRights;
 
 /// The frame rates a film may have.
 pub const FRAME_RATES: [u32; 5] = [24, 25, 30, 50, 60];
@@ -34,41 +35,6 @@ pub const CONTRACT_PART_KINDS: [&str; 8] = [
 
 fn default_at() -> Vec<f64> {
     vec![0.0]
-}
-
-/// Rights carried into `CreationInfo.rights`, stated explicitly by whoever orders.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct BriefRights {
-    #[schemars(length(min = 1), regex(pattern = r"\S"))]
-    pub holder: String,
-    /// An SPDX licence expression.
-    #[schemars(length(min = 1), regex(pattern = r"\S"))]
-    pub license: String,
-    /// ISO 3166-1 alpha-2 codes, or `001` for the world.
-    #[schemars(length(min = 1))]
-    pub territories: Vec<String>,
-    #[schemars(length(min = 1), regex(pattern = r"\S"))]
-    pub audience: String,
-}
-
-impl BriefRights {
-    fn collect_faults(&self, faults: &mut Vec<String>) {
-        if self.holder.trim().is_empty() {
-            faults.push("rights.holder: must not be blank (state the rights holder)".to_owned());
-        }
-        if self.license.trim().is_empty() {
-            faults.push("rights.license: must not be blank (state an SPDX licence)".to_owned());
-        }
-        if self.audience.trim().is_empty() {
-            faults.push("rights.audience: must not be blank (state intended audience)".to_owned());
-        }
-        if self.territories.is_empty() || self.territories.iter().any(|t| t.trim().is_empty()) {
-            faults.push(
-                "rights.territories: list at least one territory (e.g. [\"001\"])".to_owned(),
-            );
-        }
-    }
 }
 
 /// One sound of the film; the bytes come as an input of the order with the same role.

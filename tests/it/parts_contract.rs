@@ -796,9 +796,9 @@ fn audio_part_marks_offset_cues_shift_captions_merge_and_do_not_retrigger_whole_
     )
     .unwrap();
     assert_eq!(direct.len(), 1, "{direct:?}");
-    assert!((direct[0].0 - 2.0).abs() < 1e-6);
-    assert!((direct[0].1 - 2.3).abs() < 1e-6);
-    assert_eq!(direct[0].2, "Spoken");
+    assert!((direct[0].start - 2.0).abs() < 1e-6);
+    assert!((direct[0].end - 2.3).abs() < 1e-6);
+    assert_eq!(direct[0].text, "Spoken");
 }
 
 #[test]

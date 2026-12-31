@@ -9,11 +9,12 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::Duration;
 
+use cgs::film::film_tag;
+use cgs::process::{self, TempDir};
 use cgs::tools::ToolFacts;
 use cgsm::cage::{self, Cage};
 use cgsm::measure::{self, FILM_FORMATS, Ffmpeg};
 use cgsm::plan::{MotionPlan, MotionToolResult, PlanMode, Problem, Quality};
-use cgsm::process::{self, TempDir};
 use cgsm::program;
 use cgsm::{Refusal, Result};
 use serde_json::{Map, Value, json};
@@ -76,24 +77,6 @@ fn adapt_with_cadence(html: &str, plan: &MotionPlan) -> Result<String> {
         .unwrap_or(out.len());
     out.insert_str(end, &format!("{style}{script}"));
     Ok(out)
-}
-
-fn film_tag(html: &str) -> Option<usize> {
-    let lower = html.to_ascii_lowercase();
-    let mut from = 0;
-    while let Some(found) = lower[from..].find("<div") {
-        let start = from + found + "<div".len();
-        let end = start + lower[start..].find('>')?;
-        let tag = &html[start..end];
-        if [" id=\"film\"", " id='film'", "\nid=\"film\""]
-            .iter()
-            .any(|id| tag.contains(id))
-        {
-            return Some(start);
-        }
-        from = start;
-    }
-    None
 }
 
 fn number(t: f64) -> String {

@@ -14,9 +14,9 @@ use serde_json::{Value, json};
 use crate::generator::{KIND, Motion, tile_in};
 use crate::measure::{self, FILM_FORMATS, Ffmpeg};
 use crate::plan::{MotionPlan, MotionToolResult, PlanMode, Quality};
-use crate::process::TempDir;
 use crate::program::{self, Folder, SoundEntry};
 use crate::{Refusal, Result, rules, sound};
+use cgs::process::TempDir;
 
 const USAGE: &str = "usage:
   check <folder>

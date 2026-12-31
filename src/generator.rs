@@ -11,22 +11,23 @@ use cgs::descriptions::Uses;
 use cgs::kit::{Check, Generator, InputBlob, Made, MadeCaption, MadeOutput, Make, PartsCall};
 use cgs::noun::{
     Amount, By, Declaration, Determinism, Input, KindDecl, Mark, MarkDecl, MarkKind, MarkPosition,
-    Money, Pixels, Rights, Styles,
+    Money, Pixels, Styles,
 };
 use cgs::parts::{PartOrder, PartWork};
 use cgs::store::Store;
 use cgs::tools::ToolCatalog;
 use serde_json::{Map, Value, json};
 
-use crate::measure::{self, FILM_FORMATS, Ffmpeg};
+use crate::measure::{self};
 use crate::plan::{MotionPlan, MotionToolResult, PlanMode, Problem, Quality};
-use crate::process::TempDir;
 use crate::program::{
-    self, Brief, BriefRights, CONTRACT_PART_KINDS, Film, PartSpec, SoundEntry, default_output_role,
+    self, Brief, CONTRACT_PART_KINDS, Film, PartSpec, SoundEntry, default_output_role,
     ext_for_media_type, is_visual_part_kind, rough_placeholder_files,
 };
 use crate::style::ResolvedMotionStyle;
 use crate::{Refusal, Result, checks, rules, sound};
+pub use cgs::film::tile_in;
+use cgs::process::TempDir;
 
 pub const KIND: &str = "motion.film";
 pub const USES_TOML: &str = include_str!("../uses.toml");
@@ -351,7 +352,7 @@ fn collect_parts(
         Refusal::unavailable("order names parts, but the host gave no route list (--routes)")
     })?;
     let ordered = order_all_parts(&brief.parts, call, parent_rough, has_approval, cost_limit)?;
-    let mut part_cues_by_lang: BTreeMap<String, Vec<(f64, f64, String)>> = BTreeMap::new();
+    let mut part_cues_by_lang: BTreeMap<String, Vec<cgs::vtt::Cue>> = BTreeMap::new();
     let mut seen_cue_ids: BTreeSet<String> = BTreeSet::new();
     let mut next_unique_cue_id = |base: String| -> String {
         if seen_cue_ids.insert(base.clone()) {
@@ -550,59 +551,6 @@ fn collect_parts(
     Ok(out)
 }
 
-/// The given frames of a film in one picture (JPEG or PNG): `columns` wide, each `width` wide or as
-/// large as the film.
-pub fn tile_in(
-    film: &Path,
-    frames: &[u64],
-    columns: usize,
-    width: Option<u32>,
-    out: &Path,
-    sandbox: bool,
-) -> Result<()> {
-    let wanted: Vec<String> = frames.iter().map(|n| format!("eq(n\\,{n})")).collect();
-    let mut filter = format!("select='{}'", wanted.join("+"));
-    if let Some(width) = width {
-        filter.push_str(&format!(",scale={width}:-2"));
-    }
-    let columns = columns.min(frames.len()).max(1);
-    filter.push_str(&format!(
-        ",tile={columns}x{}",
-        frames.len().div_ceil(columns).max(1)
-    ));
-    // A JPEG is read as BT.601 whatever the film was: convert from BT.709 explicitly, else the
-    // colours shift.
-    if out.extension().is_some_and(|e| e == "jpg" || e == "jpeg") {
-        filter.push_str(
-            ",scale=in_color_matrix=bt709:out_color_matrix=bt601:out_range=pc,format=yuvj420p",
-        );
-    }
-    let ext = out.extension().and_then(|e| e.to_str()).unwrap_or("png");
-    let out_name = format!("tile.{ext}");
-    Ffmpeg::new()
-        .sandbox(sandbox)
-        .pre_args(["-threads", "1"])
-        .input(film, FILM_FORMATS)
-        .args([
-            "-vf",
-            &filter,
-            "-frames:v",
-            "1",
-            "-update",
-            "1",
-            "-fps_mode",
-            "passthrough",
-            "-q:v",
-            "3",
-            "-fflags",
-            "+bitexact",
-            "-flags:v",
-            "+bitexact",
-        ])
-        .run_to(&out_name, out)?;
-    Ok(())
-}
-
 pub fn tile(
     film: &Path,
     frames: &[u64],
@@ -623,16 +571,6 @@ pub fn tile(
 /// The frame shown at a second.
 fn frame_at(film: &Film, second: f64) -> u64 {
     ((second * f64::from(film.fps) + 1e-6).floor() as u64).min(film.frames().saturating_sub(1))
-}
-
-fn to_cgs_rights(r: BriefRights, third_party: Vec<cgs::noun::ThirdParty>) -> Rights {
-    Rights {
-        holder: r.holder,
-        license: r.license,
-        territories: r.territories,
-        audience: r.audience,
-        third_party,
-    }
 }
 
 impl Generator for Motion {
@@ -805,7 +743,7 @@ impl Generator for Motion {
             alt: film.alt.clone(),
             captions,
             language: resolved_language,
-            rights: to_cgs_rights(brief.rights.clone(), film.third_party.clone()),
+            rights: brief.rights.to_cgs_rights_with(film.third_party.clone()),
             people: Vec::new(),
             settings,
             prompt: None,

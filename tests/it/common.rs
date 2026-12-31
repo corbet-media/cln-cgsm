@@ -134,7 +134,7 @@ pub fn cage_supported() -> std::result::Result<(), &'static str> {
         .get_or_init(|| {
             let true_bin = cgsm::cage::helper("true")
                 .map_err(|e| format!("no `true` helper for cage probe: {e}"))?;
-            let work = cgsm::process::TempDir::new("cage-probe")
+            let work = cgs::process::TempDir::new("cage-probe")
                 .map_err(|e| format!("cannot create cage probe dir: {e}"))?;
             cgsm::cage::Cage::new(work.path(), true)
                 .checked(&true_bin.to_string_lossy(), &[], Duration::from_secs(10))

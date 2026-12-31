@@ -13,10 +13,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::cage;
 use crate::measure::{self, AUDIO_FORMATS, FILM_FORMATS, Ffmpeg, Loudness, WAV_FORMATS};
-use crate::process::TempDir;
 use crate::program::SoundEntry;
 use crate::style::{DynamicsMode, StereoWidth};
 use crate::{Refusal, Result};
+use cgs::process::TempDir;
 
 /// The containers a non-WAV sound may come in.
 const FORMATS: [&str; 8] = [

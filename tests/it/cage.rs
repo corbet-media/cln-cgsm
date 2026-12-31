@@ -10,9 +10,9 @@ use std::process::Command;
 use std::time::Duration;
 
 use cgs::Code;
+use cgs::process::TempDir;
 use cgsm::cage::{self, Cage};
 use cgsm::measure::{self, AUDIO_FORMATS};
-use cgsm::process::TempDir;
 use cgsm::program::Folder;
 use serde_json::json;
 
@@ -433,7 +433,7 @@ fn hyperframes_refuses_symlinks_on_env_and_plan_and_uncaged_stays_in_process_gro
 
     // Child started via `process::run` stays in parent's process group so killing the group reaps it.
     let parent_pgid = rustix::process::getpgrp().as_raw_nonzero().get();
-    let out = cgsm::process::run(
+    let out = cgs::process::run(
         Command::new("sh").args([
             "-c",
             r#"read line < /proc/$$/stat; rest="${line#*) }"; set -- $rest; echo "$3""#,
@@ -517,7 +517,7 @@ fn security_9_tempdir_mode_0700_and_random() {
     assert_ne!(a.path(), b.path());
     let name = a.path().file_name().unwrap().to_string_lossy();
     assert!(
-        name.starts_with("cgsm-perm-") && name.len() == "cgsm-perm-".len() + 32,
+        name.starts_with("cgs-perm-") && name.len() == "cgs-perm-".len() + 32,
         "{name}"
     );
 }

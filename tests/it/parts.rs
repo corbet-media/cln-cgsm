@@ -5,9 +5,10 @@ use std::process::Command;
 use std::time::{Duration, Instant};
 
 use cgs::kit::Generator;
+use cgs::process;
 use cgsm::generator::Motion;
 use cgsm::program::{self, Folder};
-use cgsm::{process, rules};
+use cgsm::rules;
 use serde_json::json;
 
 use crate::common::{dir, repository};
