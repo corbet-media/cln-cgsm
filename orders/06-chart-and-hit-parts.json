@@ -1,0 +1,79 @@
+{
+  "contract": 1,
+  "order": "0194e162-0000-7000-8000-000000000306",
+  "kind": "motion.film",
+  "brief": {
+    "title": "Bar chart reveal with wood hit",
+    "alt": {
+      "en": "Motion graphic animating a contracted bar chart alongside a wooden impact cue."
+    },
+    "width": 640,
+    "height": 360,
+    "fps": 30,
+    "seconds": 2.0,
+    "poster": 1.5,
+    "loudness": -24,
+    "parts": [
+      {
+        "role": "chart",
+        "kind": "graphic.chart",
+        "brief": {
+          "chart": "bar",
+          "title": "Latency fell in Q3",
+          "takeaway": "p95 fell 48%",
+          "series": [
+            {
+              "name": "p95",
+              "highlight": true,
+              "points": [
+                { "x": "Q1", "y": 210 },
+                { "x": "Q2", "y": 180 },
+                { "x": "Q3", "y": 110 }
+              ]
+            }
+          ],
+          "rights": {
+            "holder": "House",
+            "license": "CC-BY-4.0",
+            "territories": ["001"],
+            "audience": "general"
+          }
+        }
+      },
+      {
+        "role": "hit",
+        "kind": "sound.effect",
+        "gain": -6,
+        "brief": {
+          "title": "Impact cue",
+          "event": "hit",
+          "material": "wood",
+          "rights": {
+            "holder": "House",
+            "license": "CC-BY-4.0",
+            "territories": ["001"],
+            "audience": "general"
+          }
+        }
+      }
+    ],
+    "program": {
+      "index.html": {
+        "text": "<!doctype html><html><head><link rel=\"stylesheet\" href=\"style.css\"></head><body><div id=\"film\"><img id=\"g\" alt=\"chart\"></div><script src=\"design.js\"></script><script src=\"scene.js\"></script></body></html>"
+      },
+      "style.css": {
+        "text": "body { margin: 0; background: #ffffff; } #film { width: 640px; height: 360px; display: flex; align-items: center; justify-content: center; } #g { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }"
+      },
+      "scene.js": {
+        "text": "const img = document.getElementById('g'); window.film = { seek(t) { img.src = window.DESIGN.parts.chart.asset; img.style.transform = `scale(${0.85 + 0.15 * Math.min(1, t / 0.8)})`; } };"
+      }
+    },
+    "rights": {
+      "holder": "House",
+      "license": "CC-BY-4.0",
+      "territories": ["001"],
+      "audience": "general"
+    }
+  },
+  "requestedAt": "2026-12-28T22:05:00.000Z[UTC]"
+}

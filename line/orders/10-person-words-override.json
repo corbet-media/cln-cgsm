@@ -1,0 +1,35 @@
+{
+  "contract": 1,
+  "order": "0194e162-0000-7000-8000-000000000310",
+  "kind": "motion.film",
+  "entries": {
+    "motion": "twos"
+  },
+  "words": "Use cadence ones instead of twos.",
+  "brief": {
+    "title": "Verbatim words win over entry cadence",
+    "alt": {
+      "en": "Film verifying person words override derived twos cadence back to smooth ones."
+    },
+    "width": 640,
+    "height": 360,
+    "fps": 30,
+    "seconds": 2.0,
+    "poster": 1.0,
+    "program": {
+      "index.html": {
+        "text": "<!doctype html><html><body><div id=\"film\"><p id=\"p\"></p></div><script src=\"design.js\"></script><script src=\"scene.js\"></script></body></html>"
+      },
+      "scene.js": {
+        "text": "const p = document.getElementById('p'); window.film = { seek(t) { p.textContent = 'cadence ' + window.DESIGN.motion.cadenceStepFrames; p.style.opacity = String(0.2 + 0.8 * (t / 2)); } };"
+      }
+    },
+    "rights": {
+      "holder": "House",
+      "license": "CC-BY-4.0",
+      "territories": ["001"],
+      "audience": "general"
+    }
+  },
+  "requestedAt": "2026-12-28T22:09:00.000Z[UTC]"
+}

@@ -1,0 +1,11 @@
+contract = 1
+about = "Crisp light surface and high-contrast ink"
+
+[fields]
+signature = "Crisp light ground with cobalt accent."
+polarity = "light"
+ground = "#FFFFFF"
+surface = "#F8FAFC"
+ink = "#0F172A"
+accent = "#2563EB"
+contrast-min = 4.5

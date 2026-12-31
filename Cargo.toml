@@ -1,0 +1,47 @@
+[package]
+name = "cgsm"
+description = "Media motion: makes a film from a scene program (HTML, CSS, JavaScript) by code."
+version = "0.1.0"
+edition = "2024"
+publish = false
+build = "build.rs"
+default-run = "cgsm"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "cgsm"
+path = "src/main.rs"
+
+[[bin]]
+name = "cgsm-hyperframes"
+path = "tools/hyperframes/main.rs"
+
+[dependencies]
+# Root media kit, nouns, store, door, CLI.
+cgs = { git = "https://git.corbet.ch/corbet-media/cln-cgs.git", rev = "ca24ea9ea2e0bb3214ddbd9b7ba7e6aa788c7811" }
+# Shared cdst reading, instruction formatting, and cdsq tone code checks.
+cgs-tone = { git = "https://git.corbet.ch/corbet-media/cln-cgs.git", rev = "ca24ea9ea2e0bb3214ddbd9b7ba7e6aa788c7811" }
+# Sample-exact WAV mixing, loudness metering, and true-peak limiting.
+cstt-cut = { git = "https://git.corbet.ch/corbet-studio/cln-cstt.git", rev = "02e9146ea677df0caeaa694591abfff5566fe87b" }
+# The program files of an order that are not text travel as base64.
+base64 = "0.23"
+# Safe wrapper to kill a whole process group at a time limit.
+rustix = { version = "1", features = ["process"] }
+# The brief's JSON Schema is generated from the Rust types.
+schemars = "1.2.3"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+
+[build-dependencies]
+# Stamps the commit into the binary, so that a recipe names the code that made it.
+cgs = { git = "https://git.corbet.ch/corbet-media/cln-cgs.git", rev = "ca24ea9ea2e0bb3214ddbd9b7ba7e6aa788c7811" }
+
+[dev-dependencies]
+jsonschema = { version = "0.68", default-features = false }
+toml = "1"
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"

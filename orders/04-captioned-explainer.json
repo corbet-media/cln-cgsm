@@ -1,0 +1,38 @@
+{
+  "contract": 1,
+  "order": "0194e162-0000-7000-8000-000000000304",
+  "kind": "motion.film",
+  "brief": {
+    "title": "Captioned 24fps explainer",
+    "alt": {
+      "en": "24 fps captioned film demonstrating synchronized WebVTT cues."
+    },
+    "width": 640,
+    "height": 360,
+    "fps": 24,
+    "seconds": 2.5,
+    "poster": 1.25,
+    "scenes": [
+      { "id": "open", "start": 0.0, "end": 1.25 },
+      { "id": "close", "start": 1.25, "end": 2.5 }
+    ],
+    "captions": {
+      "en": "WEBVTT\n\n00:00.100 --> 00:01.100\nEvery frame depends only on t.\n\n00:01.250 --> 00:02.300\nAll outputs carry their recipe.\n"
+    },
+    "program": {
+      "index.html": {
+        "text": "<!doctype html><html><body><div id=\"film\"><p id=\"c\"></p></div><script src=\"design.js\"></script><script src=\"scene.js\"></script></body></html>"
+      },
+      "scene.js": {
+        "text": "const p = document.getElementById('c'); window.film = { seek(t) { p.textContent = t < 1.25 ? 'Pure function' : 'Reproducible recipe'; p.style.opacity = String(0.4 + 0.6 * ((t % 1.25) / 1.25)); } };"
+      }
+    },
+    "rights": {
+      "holder": "House",
+      "license": "CC-BY-4.0",
+      "territories": ["001"],
+      "audience": "general"
+    }
+  },
+  "requestedAt": "2026-12-28T22:03:00.000Z[UTC]"
+}

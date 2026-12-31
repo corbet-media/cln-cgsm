@@ -1,0 +1,761 @@
+{
+  "version": "0.10.78",
+  "alwaysKnown": [
+    "help",
+    "h",
+    "version",
+    "v"
+  ],
+  "commands": {
+    "check": {
+      "json": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "json"
+        ]
+      },
+      "lint-verbose": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "lint-verbose",
+          "lintVerbose"
+        ]
+      },
+      "samples": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "samples"
+        ]
+      },
+      "range": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "range"
+        ]
+      },
+      "components": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "components"
+        ]
+      },
+      "at": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "at"
+        ]
+      },
+      "at-transitions": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "at-transitions",
+          "atTransitions"
+        ]
+      },
+      "max-transition-samples": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "max-transition-samples",
+          "maxTransitionSamples"
+        ]
+      },
+      "max-issues": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "max-issues",
+          "maxIssues"
+        ]
+      },
+      "collapse-static": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "collapse-static",
+          "collapseStatic"
+        ]
+      },
+      "tolerance": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "tolerance"
+        ]
+      },
+      "budget": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "budget"
+        ]
+      },
+      "cache": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "cache"
+        ]
+      },
+      "timeout": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "timeout"
+        ]
+      },
+      "contrast": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "contrast"
+        ]
+      },
+      "faces": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "faces"
+        ]
+      },
+      "craft": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "craft"
+        ]
+      },
+      "strict": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "strict"
+        ]
+      },
+      "prepare-media": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "prepare-media",
+          "prepareMedia"
+        ]
+      },
+      "proxy": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "proxy"
+        ]
+      },
+      "browser-gpu": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "browser-gpu",
+          "browserGpu"
+        ]
+      },
+      "snapshots": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "snapshots"
+        ]
+      },
+      "include-unmounted": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "include-unmounted",
+          "includeUnmounted"
+        ]
+      },
+      "caption-zone": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "caption-zone",
+          "captionZone"
+        ]
+      },
+      "safe-zone": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "safe-zone",
+          "safeZone"
+        ]
+      },
+      "frame-check": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "frame-check",
+          "frameCheck"
+        ]
+      },
+      "layout": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "layout"
+        ]
+      }
+    },
+    "snapshot": {
+      "output": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "output",
+          "o",
+          "out",
+          "output-dir"
+        ]
+      },
+      "frames": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "frames"
+        ]
+      },
+      "at": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "at"
+        ]
+      },
+      "range": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "range"
+        ]
+      },
+      "composition": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "composition"
+        ]
+      },
+      "timeout": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "timeout"
+        ]
+      },
+      "angle": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "angle"
+        ]
+      },
+      "end": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "end"
+        ]
+      },
+      "keep": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "keep"
+        ]
+      },
+      "zoom": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "zoom"
+        ]
+      },
+      "zoom-scale": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "zoom-scale",
+          "zoomScale"
+        ]
+      },
+      "against": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "against"
+        ]
+      },
+      "review": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "review"
+        ]
+      },
+      "elements": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "elements"
+        ]
+      },
+      "json": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "json"
+        ]
+      },
+      "describe": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "describe"
+        ]
+      },
+      "proxy": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "proxy"
+        ]
+      },
+      "browser-gpu": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "browser-gpu",
+          "browserGpu"
+        ]
+      }
+    },
+    "render": {
+      "composition": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "composition",
+          "c"
+        ]
+      },
+      "output": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "output",
+          "o"
+        ]
+      },
+      "fps": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "fps",
+          "f"
+        ]
+      },
+      "quality": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "quality",
+          "q"
+        ]
+      },
+      "skill": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "skill"
+        ]
+      },
+      "format": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "format"
+        ]
+      },
+      "gif-loop": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "gif-loop",
+          "gifLoop"
+        ]
+      },
+      "hls-segment-seconds": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "hls-segment-seconds",
+          "hlsSegmentSeconds"
+        ]
+      },
+      "video-frame-format": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "video-frame-format",
+          "videoFrameFormat"
+        ]
+      },
+      "page-motion-blur": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "page-motion-blur",
+          "pageMotionBlur"
+        ]
+      },
+      "workers": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "workers",
+          "w"
+        ]
+      },
+      "docker": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "docker"
+        ]
+      },
+      "background": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "background"
+        ]
+      },
+      "hdr": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "hdr"
+        ]
+      },
+      "sdr": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "sdr"
+        ]
+      },
+      "crf": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "crf"
+        ]
+      },
+      "start": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "start"
+        ]
+      },
+      "end": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "end"
+        ]
+      },
+      "video-bitrate": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "video-bitrate",
+          "videoBitrate"
+        ]
+      },
+      "keyframe-interval": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "keyframe-interval",
+          "keyframeInterval"
+        ]
+      },
+      "max-bitrate": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "max-bitrate",
+          "maxBitrate"
+        ]
+      },
+      "buffer-size": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "buffer-size",
+          "bufferSize"
+        ]
+      },
+      "prores-profile": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "prores-profile",
+          "proresProfile"
+        ]
+      },
+      "vp9-cpu-used": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "vp9-cpu-used",
+          "vp9CpuUsed"
+        ]
+      },
+      "chroma-subsampling": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "chroma-subsampling",
+          "chromaSubsampling"
+        ]
+      },
+      "gpu": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "gpu"
+        ]
+      },
+      "browser-gpu": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "browser-gpu",
+          "browserGpu"
+        ]
+      },
+      "quiet": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "quiet"
+        ]
+      },
+      "lint-verbose": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "lint-verbose",
+          "lintVerbose"
+        ]
+      },
+      "debug": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "debug"
+        ]
+      },
+      "best-effort": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "best-effort",
+          "bestEffort"
+        ]
+      },
+      "wait": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "wait"
+        ]
+      },
+      "strict": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "strict"
+        ]
+      },
+      "include-outside-files": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "include-outside-files",
+          "includeOutsideFiles"
+        ]
+      },
+      "refuse-outside-files": {
+        "type": "boolean",
+        "hidden": true,
+        "spellings": [
+          "refuse-outside-files",
+          "refuseOutsideFiles"
+        ]
+      },
+      "strict-all": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "strict-all",
+          "strictAll"
+        ]
+      },
+      "max-concurrent-renders": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "max-concurrent-renders",
+          "maxConcurrentRenders"
+        ]
+      },
+      "variables": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "variables"
+        ]
+      },
+      "variables-file": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "variables-file",
+          "variablesFile"
+        ]
+      },
+      "strict-variables": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "strict-variables",
+          "strictVariables"
+        ]
+      },
+      "batch": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "batch"
+        ]
+      },
+      "batch-concurrency": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "batch-concurrency",
+          "batchConcurrency"
+        ]
+      },
+      "batch-fail-fast": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "batch-fail-fast",
+          "batchFailFast"
+        ]
+      },
+      "json": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "json"
+        ]
+      },
+      "resolution": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "resolution"
+        ]
+      },
+      "page-side-compositing": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "page-side-compositing",
+          "pageSideCompositing"
+        ]
+      },
+      "browser-timeout": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "browser-timeout",
+          "browserTimeout"
+        ]
+      },
+      "protocol-timeout": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "protocol-timeout",
+          "protocolTimeout"
+        ]
+      },
+      "player-ready-timeout": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "player-ready-timeout",
+          "playerReadyTimeout"
+        ]
+      },
+      "resume": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "resume"
+        ]
+      },
+      "keep-segments": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "keep-segments",
+          "keepSegments"
+        ]
+      },
+      "low-memory-mode": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "low-memory-mode",
+          "lowMemoryMode"
+        ]
+      },
+      "experimental-fast-capture": {
+        "type": "boolean",
+        "hidden": false,
+        "spellings": [
+          "experimental-fast-capture",
+          "experimentalFastCapture"
+        ]
+      },
+      "frames-cache-dir": {
+        "type": "string",
+        "hidden": false,
+        "spellings": [
+          "frames-cache-dir",
+          "framesCacheDir"
+        ]
+      }
+    }
+  }
+}

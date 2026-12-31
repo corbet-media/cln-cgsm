@@ -1,0 +1,6 @@
+contract = 1
+about = "Crisp animation held on twos"
+
+[fields]
+cadence = "twos"
+easing = "ease-out"

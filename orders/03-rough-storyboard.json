@@ -1,0 +1,32 @@
+{
+  "contract": 1,
+  "order": "0194e162-0000-7000-8000-000000000303",
+  "kind": "motion.film",
+  "rough": true,
+  "brief": {
+    "title": "Rough timing storyboard",
+    "alt": {
+      "en": "Rough placeholder pacing pass across hook and proof scenes."
+    },
+    "width": 640,
+    "height": 360,
+    "fps": 30,
+    "seconds": 2.0,
+    "poster": 0.5,
+    "scenes": [
+      { "id": "hook", "start": 0.0, "end": 1.0, "words": "Hook" },
+      { "id": "proof", "start": 1.0, "end": 2.0, "words": "Proof" }
+    ],
+    "cues": [
+      { "id": "beat-1", "at": 0.3 },
+      { "id": "beat-2", "at": 1.3 }
+    ],
+    "rights": {
+      "holder": "House",
+      "license": "CC-BY-4.0",
+      "territories": ["001"],
+      "audience": "general"
+    }
+  },
+  "requestedAt": "2026-12-28T22:02:00.000Z[UTC]"
+}

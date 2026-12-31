@@ -1,0 +1,100 @@
+{
+  "contract": 1,
+  "order": "0194e162-0000-7000-8000-000000000311",
+  "kind": "motion.film",
+  "zone": "private",
+  "brief": {
+    "title": "Combined motion parts across picture, graphic, sound, and voiceover",
+    "alt": {
+      "en": "Motion sequence combining picture background, KPI card, wooden chime, and spoken narration."
+    },
+    "width": 640,
+    "height": 360,
+    "fps": 30,
+    "seconds": 2.0,
+    "poster": 1.0,
+    "loudness": -16,
+    "parts": [
+      {
+        "role": "backdrop",
+        "kind": "image.picture",
+        "brief": {
+          "title": "Desk backdrop",
+          "picture": "Clean drafting table with soft natural daylight",
+          "aspect": "16:9",
+          "minWidth": 640,
+          "alt": { "en": "Clean drafting table in natural daylight." },
+          "people": [],
+          "rights": {
+            "holder": "House",
+            "license": "CC-BY-4.0",
+            "territories": ["001"],
+            "audience": "general"
+          }
+        }
+      },
+      {
+        "role": "summary",
+        "kind": "graphic.card",
+        "brief": {
+          "title": "Latency cut",
+          "number": { "value": "48%", "label": "lower p95" },
+          "rights": {
+            "holder": "House",
+            "license": "CC-BY-4.0",
+            "territories": ["001"],
+            "audience": "general"
+          }
+        }
+      },
+      {
+        "role": "chime",
+        "kind": "sound.effect",
+        "gain": -12,
+        "at": [0.1],
+        "brief": {
+          "title": "Soft wooden tick",
+          "event": "tick",
+          "material": "wood",
+          "rights": {
+            "holder": "House",
+            "license": "CC-BY-4.0",
+            "territories": ["001"],
+            "audience": "general"
+          }
+        }
+      },
+      {
+        "role": "narration",
+        "kind": "audio.voiceover",
+        "gain": 0,
+        "at": [0.2],
+        "brief": {
+          "title": "Latency summary voiceover",
+          "text": "Latency fell nearly by half this quarter.",
+          "rights": {
+            "holder": "House",
+            "license": "CC-BY-4.0",
+            "territories": ["001"],
+            "audience": "general"
+          }
+        }
+      }
+    ],
+    "program": {
+      "index.html": {
+        "text": "<!doctype html><html><body><div id=\"film\"><img id=\"bg\"><img id=\"card\"></div><script src=\"design.js\"></script><script src=\"scene.js\"></script></body></html>"
+      },
+      "scene.js": {
+        "text": "const bg = document.getElementById('bg'), card = document.getElementById('card'); window.film = { seek(t) { const p = window.DESIGN.parts; bg.src = p.backdrop.asset; card.src = p.summary.asset; card.style.opacity = String(0.2 + 0.8 * Math.min(1, t / 0.8)); } };"
+      }
+    },
+    "rights": {
+      "holder": "House",
+      "license": "CC-BY-4.0",
+      "territories": ["001"],
+      "audience": "general"
+    }
+  },
+  "requestedAt": "2026-12-28T22:10:00.000Z[UTC]"
+}

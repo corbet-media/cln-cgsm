@@ -1,0 +1,60 @@
+{
+  "contract": 1,
+  "order": "0194e162-0000-7000-8000-000000000308",
+  "kind": "motion.film",
+  "zone": "private",
+  "rough": true,
+  "brief": {
+    "title": "Rough picture and chime parts",
+    "alt": {
+      "en": "Rough composite testing exchangeable hero image and audio chime parts."
+    },
+    "width": 640,
+    "height": 360,
+    "fps": 30,
+    "seconds": 2.0,
+    "poster": 1.0,
+    "parts": [
+      {
+        "role": "hero",
+        "kind": "image.picture",
+        "brief": {
+          "title": "Workshop bench",
+          "picture": "Tidy wooden workbench illuminated by morning daylight",
+          "aspect": "16:9",
+          "minWidth": 320,
+          "alt": { "en": "Tidy wooden workbench in morning daylight." },
+          "people": [],
+          "rights": {
+            "holder": "House",
+            "license": "CC-BY-4.0",
+            "territories": ["001"],
+            "audience": "general"
+          }
+        }
+      },
+      {
+        "role": "chime",
+        "kind": "sound.effect",
+        "gain": -8,
+        "brief": {
+          "title": "Opening chime",
+          "event": "notice",
+          "rights": {
+            "holder": "House",
+            "license": "CC-BY-4.0",
+            "territories": ["001"],
+            "audience": "general"
+          }
+        }
+      }
+    ],
+    "rights": {
+      "holder": "House",
+      "license": "CC-BY-4.0",
+      "territories": ["001"],
+      "audience": "general"
+    }
+  },
+  "requestedAt": "2026-12-28T22:07:00.000Z[UTC]"
+}

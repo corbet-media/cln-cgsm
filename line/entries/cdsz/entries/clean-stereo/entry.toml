@@ -1,0 +1,9 @@
+contract = 1
+about = "Clean controlled stereo mix at -14 LUFS"
+
+[fields]
+loudness = -14.0
+stereo-width = "wide"
+dynamics = "controlled"
+attack = "immediate"
+release = "ring-out"

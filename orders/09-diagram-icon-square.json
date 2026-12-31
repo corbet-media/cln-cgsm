@@ -1,0 +1,93 @@
+{
+  "contract": 1,
+  "order": "0194e162-0000-7000-8000-000000000309",
+  "kind": "motion.film",
+  "brief": {
+    "title": "Square flow diagram with icon and markup",
+    "alt": {
+      "en": "Square 25 fps explainer combining diagram, icon, and annotated markup graphics."
+    },
+    "width": 640,
+    "height": 640,
+    "fps": 25,
+    "seconds": 2.0,
+    "poster": 1.4,
+    "parts": [
+      {
+        "role": "flow",
+        "kind": "graphic.diagram",
+        "brief": {
+          "title": "Pipeline",
+          "nodes": [
+            { "id": "order", "label": "Order" },
+            { "id": "render", "label": "Render", "highlight": true }
+          ],
+          "edges": [
+            { "from": "order", "to": "render" }
+          ],
+          "rights": {
+            "holder": "House",
+            "license": "CC-BY-4.0",
+            "territories": ["001"],
+            "audience": "general"
+          }
+        }
+      },
+      {
+        "role": "badge",
+        "kind": "graphic.icon",
+        "brief": {
+          "name": "Check",
+          "shapes": [
+            { "type": "circle", "cx": 12, "cy": 12, "r": 9 },
+            { "type": "polygon", "closed": false, "accent": true, "points": [[8, 12], [11, 15], [16, 9]] }
+          ],
+          "rights": {
+            "holder": "House",
+            "license": "CC-BY-4.0",
+            "territories": ["001"],
+            "audience": "general"
+          }
+        }
+      },
+      {
+        "role": "note",
+        "kind": "graphic.markup",
+        "markDeps": [
+          { "part": "flow", "mark": "canvas" }
+        ],
+        "brief": {
+          "title": "Key stage",
+          "picture": "picture",
+          "items": [
+            { "type": "callout", "id": "key", "at": [400, 400], "labelAt": [580, 260], "text": "Key stage", "color": "orange" }
+          ],
+          "rights": {
+            "holder": "House",
+            "license": "CC-BY-4.0",
+            "territories": ["001"],
+            "audience": "general"
+          }
+        }
+      }
+    ],
+    "program": {
+      "index.html": {
+        "text": "<!doctype html><html><head><link rel=\"stylesheet\" href=\"style.css\"></head><body><div id=\"film\"><img id=\"d\"><img id=\"b\"><img id=\"n\"></div><script src=\"design.js\"></script><script src=\"scene.js\"></script></body></html>"
+      },
+      "style.css": {
+        "text": "body { margin: 0; background: #141414; } #film { width: 640px; height: 640px; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; padding: 12px; gap: 8px; box-sizing: border-box; } #d { max-width: 100%; max-height: 44%; } #b { width: 28px; height: 28px; flex: none; } #n { max-width: 100%; max-height: 44%; }"
+      },
+      "scene.js": {
+        "text": "const d = document.getElementById('d'), b = document.getElementById('b'), n = document.getElementById('n'); window.film = { seek(t) { const p = window.DESIGN.parts; d.src = p.flow.asset; b.src = p.badge.asset; n.src = p.note.asset; b.style.transform = `translateY(${t * 20}px)`; } };"
+      }
+    },
+    "rights": {
+      "holder": "House",
+      "license": "CC-BY-4.0",
+      "territories": ["001"],
+      "audience": "general"
+    }
+  },
+  "requestedAt": "2026-12-28T22:08:00.000Z[UTC]"
+}

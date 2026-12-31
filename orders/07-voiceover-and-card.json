@@ -1,0 +1,64 @@
+{
+  "contract": 1,
+  "order": "0194e162-0000-7000-8000-000000000307",
+  "kind": "motion.film",
+  "zone": "private",
+  "brief": {
+    "title": "Voiceover with summary card",
+    "alt": {
+      "en": "Summary KPI card timed to a contracted voiceover cue track."
+    },
+    "width": 640,
+    "height": 360,
+    "fps": 30,
+    "seconds": 2.0,
+    "poster": 1.0,
+    "loudness": -16,
+    "parts": [
+      {
+        "role": "summary",
+        "kind": "graphic.card",
+        "brief": {
+          "title": "Build time cut",
+          "number": { "value": "48%", "label": "faster" },
+          "rights": {
+            "holder": "House",
+            "license": "CC-BY-4.0",
+            "territories": ["001"],
+            "audience": "general"
+          }
+        }
+      },
+      {
+        "role": "voice",
+        "kind": "audio.voiceover",
+        "gain": 0,
+        "brief": {
+          "title": "Build speed voiceover",
+          "text": "Build times dropped nearly in half after caching.",
+          "rights": {
+            "holder": "House",
+            "license": "CC-BY-4.0",
+            "territories": ["001"],
+            "audience": "general"
+          }
+        }
+      }
+    ],
+    "program": {
+      "index.html": {
+        "text": "<!doctype html><html><body><div id=\"film\"><img id=\"card\" alt=\"summary\"></div><script src=\"design.js\"></script><script src=\"scene.js\"></script></body></html>"
+      },
+      "scene.js": {
+        "text": "const card = document.getElementById('card'); window.film = { seek(t) { card.src = window.DESIGN.parts.summary.asset; card.style.opacity = String(0.3 + 0.7 * Math.min(1, t / 0.6)); } };"
+      }
+    },
+    "rights": {
+      "holder": "House",
+      "license": "CC-BY-4.0",
+      "territories": ["001"],
+      "audience": "general"
+    }
+  },
+  "requestedAt": "2026-12-28T22:06:00.000Z[UTC]"
+}

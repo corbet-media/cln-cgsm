@@ -1,0 +1,6 @@
+contract = 1
+about = "640px wide 16:9 graphic frame"
+
+[fields]
+canvas-width = 640
+aspect = "16:9"

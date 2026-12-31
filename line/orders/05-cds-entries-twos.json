@@ -1,0 +1,35 @@
+{
+  "contract": 1,
+  "order": "0194e162-0000-7000-8000-000000000305",
+  "kind": "motion.film",
+  "entries": {
+    "motion": "twos",
+    "graphic": "hd-640",
+    "look": "crisp-light",
+    "sound": "clean-stereo"
+  },
+  "brief": {
+    "title": "Animated on twos from cds",
+    "alt": {
+      "en": "640x360 film whose width, aspect ratio, and twos cadence come from cds entries."
+    },
+    "fps": 30,
+    "seconds": 2.0,
+    "poster": 1.0,
+    "program": {
+      "index.html": {
+        "text": "<!doctype html><html><body><div id=\"film\"><div id=\"dot\"></div></div><script src=\"design.js\"></script><script src=\"scene.js\"></script></body></html>"
+      },
+      "scene.js": {
+        "text": "const dot = document.getElementById('dot'); window.film = { seek(t) { dot.textContent = window.DESIGN.look.signature || 'cds'; dot.style.transform = `translateX(${t * 120}px)`; } };"
+      }
+    },
+    "rights": {
+      "holder": "House",
+      "license": "CC-BY-4.0",
+      "territories": ["001"],
+      "audience": "general"
+    }
+  },
+  "requestedAt": "2026-12-28T22:04:00.000Z[UTC]"
+}

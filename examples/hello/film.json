@@ -1,0 +1,15 @@
+{
+  "title": "Hello",
+  "alt": { "en": "A coral square crosses a pale card under the word Hello." },
+  "width": 1280,
+  "height": 720,
+  "fps": 30,
+  "seconds": 2,
+  "poster": 1.8,
+  "rights": {
+    "holder": "House",
+    "license": "CC-BY-4.0",
+    "territories": ["001"],
+    "audience": "general"
+  }
+}

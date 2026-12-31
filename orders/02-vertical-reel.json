@@ -1,0 +1,42 @@
+{
+  "contract": 1,
+  "order": "0194e162-0000-7000-8000-000000000302",
+  "kind": "motion.film",
+  "brief": {
+    "title": "Vertical launch reel",
+    "alt": {
+      "en": "9:16 portrait kinetic card introducing the release checklist."
+    },
+    "width": 360,
+    "height": 640,
+    "fps": 30,
+    "seconds": 2.0,
+    "poster": 1.2,
+    "cues": [
+      { "id": "line-1", "at": 0.4, "words": "First checklist bullet" },
+      { "id": "line-2", "at": 1.1, "words": "Second checklist bullet" }
+    ],
+    "words": {
+      "kicker": "RELEASE",
+      "title": "Deterministic frames"
+    },
+    "program": {
+      "index.html": {
+        "text": "<!doctype html><html><head><link rel=\"stylesheet\" href=\"style.css\"></head><body><div id=\"film\"><span id=\"k\"></span><h2 id=\"h\"></h2></div><script src=\"words.js\"></script><script src=\"scene.js\"></script></body></html>"
+      },
+      "style.css": {
+        "text": "#film { position: relative; width: 100%; height: 100%; font-family: sans-serif; display: flex; flex-direction: column; justify-content: center; padding: 64px; }"
+      },
+      "scene.js": {
+        "text": "const k = document.getElementById('k'); const h = document.getElementById('h'); window.film = { seek(t) { k.textContent = window.WORDS.kicker; h.textContent = window.WORDS.title; k.style.opacity = String(Math.min(1, t / 0.4)); h.style.opacity = String(Math.min(1, Math.max(0, (t - 0.5) / 0.6))); } };"
+      }
+    },
+    "rights": {
+      "holder": "House",
+      "license": "CC-BY-4.0",
+      "territories": ["001"],
+      "audience": "general"
+    }
+  },
+  "requestedAt": "2026-12-28T22:01:00.000Z[UTC]"
+}

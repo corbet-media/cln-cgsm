@@ -1,0 +1,431 @@
+#!/bin/sh
+# Unified stand-in engine for `cgs-line` (`facts`/`build` delegating through
+# `cgsm-hyperframes`) and strict HyperFrames `0.10.78` CLI (`check`/`snapshot`/`render`).
+set -eu
+
+SELF_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+
+find_options() {
+  for p in \
+    "$SELF_DIR/options.json" \
+    "$SELF_DIR/../tools/hyperframes/options.json" \
+    "$SELF_DIR/../options.json"
+  do
+    if [ -f "$p" ]; then
+      printf '%s\n' "$p"
+      return 0
+    fi
+  done
+  printf 'missing options.json alongside %s or tools/hyperframes/\n' "$0" >&2
+  return 1
+}
+
+OPTS_JSON=$(find_options) || exit 2
+
+json_version() {
+  awk '/"version":/{ gsub(/.*"version":[[:space:]]*"|".*/, ""); print; exit }' "$OPTS_JSON"
+}
+
+find_ffmpeg() {
+  if [ -f "$SELF_DIR/ffmpeg.path" ]; then
+    cat "$SELF_DIR/ffmpeg.path"
+    return 0
+  fi
+  for _d in /usr/bin /bin /run/current-system/sw/bin; do
+    if [ -x "$_d/ffmpeg" ] && [ ! -d "$_d/ffmpeg" ]; then
+      printf '%s\n' "$_d/ffmpeg"
+      return 0
+    fi
+  done
+  _ff=$(command -v ffmpeg || true)
+  if [ -n "$_ff" ]; then
+    if command -v readlink >/dev/null 2>&1; then
+      _canon=$(readlink -f "$_ff" 2>/dev/null || true)
+      case "$_canon" in
+        /nix/store/*)
+          printf '%s\n' "$_canon"
+          return 0 ;;
+      esac
+    fi
+    printf '%s\n' "$_ff"
+  fi
+}
+
+require_ffmpeg() {
+  ff=$(find_ffmpeg)
+  if [ -z "$ff" ]; then
+    printf '{"type":"tag:corbet.ch,2026:cgs/refusal/unavailable","title":"unavailable","status":503,"detail":"ffmpeg not found on PATH"}\n' >&2
+    exit 1
+  fi
+  printf '%s\n' "$ff"
+}
+
+parse_hf_cli() {
+  _cmd="$1"
+  shift
+  for _a in "$@"; do
+    printf '%s\037' "$_a"
+  done | awk -v cmd="$_cmd" -v opts_file="$OPTS_JSON" '
+BEGIN {
+  RS = "\n"
+  argc = 0
+  in_always = 0; in_cmds = 0; cur_cmd = ""; cur_flag = ""; cur_type = "boolean"; in_spell = 0
+  vis_n = 0
+  while ((getline line < opts_file) > 0) {
+    if (line ~ /"version":/) {
+      v = line; gsub(/.*"version":[[:space:]]*"|".*/, "", v); version = v
+    } else if (line ~ /"alwaysKnown":/) {
+      in_always = 1
+    } else if (in_always && line ~ /\]/) {
+      in_always = 0
+    } else if (in_always && line ~ /"/) {
+      s = line; gsub(/^[[:space:]]*"|"[[:space:],]*$/, "", s)
+      always[s] = 1
+      known_type[s] = "boolean"
+    } else if (line ~ /^[[:space:]]*"commands":/) {
+      in_cmds = 1
+    } else if (in_cmds && line ~ /^    "[^"]+":[[:space:]]*\{/) {
+      c = line; sub(/^[[:space:]]*"/, "", c); sub(/".*/, "", c)
+      cur_cmd = c
+    } else if (cur_cmd == cmd && line ~ /^      "[^"]+":[[:space:]]*\{/) {
+      f = line; sub(/^[[:space:]]*"/, "", f); sub(/".*/, "", f)
+      cur_flag = f; cur_type = "boolean"; is_hidden = 0
+    } else if (cur_cmd == cmd && line ~ /"type":/) {
+      t = line; gsub(/.*"type":[[:space:]]*"|".*/, "", t); cur_type = t
+    } else if (cur_cmd == cmd && line ~ /"hidden":[[:space:]]*false/) {
+      vis_n++; vis_list[vis_n] = cur_flag
+    } else if (cur_cmd == cmd && line ~ /"spellings":/) {
+      in_spell = 1
+    } else if (in_spell && line ~ /\]/) {
+      in_spell = 0
+    } else if (in_spell && line ~ /"/) {
+      s = line; gsub(/^[[:space:]]*"|"[[:space:],]*$/, "", s)
+      known_type[s] = cur_type
+      canonical_name[s] = cur_flag
+    }
+  }
+  close(opts_file)
+  RS = "\037"
+  if (!(cmd == "check" || cmd == "snapshot" || cmd == "render")) {
+    printf "Unknown command: %s\n", cmd > "/dev/stderr"
+    exit 2
+  }
+}
+{
+  argc++
+  argv[argc] = $0
+}
+function is_neg_num(tok) {
+  return (tok ~ /^-([0-9]+(\.[0-9]*)?|\.[0-9]+)$/)
+}
+function can_name_flag(tok) {
+  return (substr(tok, 1, 1) == "-" && tok != "-" && !is_neg_num(tok))
+}
+function unknown_flag_in(tok,    name, chars, i, ch) {
+  if (!can_name_flag(tok)) return ""
+  if (substr(tok, 1, 2) == "--") {
+    name = substr(tok, 3)
+    sub(/=.*/, "", name)
+    if (substr(name, 1, 3) == "no-") name = substr(name, 4)
+    if (name == "" || !(name in known_type)) return "--" name
+    return ""
+  }
+  chars = substr(tok, 2)
+  sub(/=.*/, "", chars)
+  for (i = 1; i <= length(chars); i++) {
+    ch = substr(chars, i, 1)
+    if (!(ch in known_type)) return "-" ch
+  }
+  return ""
+}
+function ownable_spelling(tok,    s) {
+  if (index(tok, "=") > 0) return ""
+  if (substr(tok, 1, 2) == "--") {
+    s = substr(tok, 3)
+    if (substr(s, 1, 3) == "no-") return ""
+    return s
+  }
+  if (length(tok) == 2 && substr(tok, 1, 1) == "-") return substr(tok, 2, 1)
+  return ""
+}
+function sh_quote(s,    r) {
+  r = s
+  gsub(/'\''/, "'\''\\'\'''\''", r)
+  return "'\''" r "'\''"
+}
+END {
+  # Pass 1: assertKnownFlags
+  flags_hint = ""
+  for (i = 1; i <= vis_n; i++) {
+    flags_hint = flags_hint (i > 1 ? ", " : "") "--" vis_list[i]
+  }
+  for (i = 1; i <= argc; i++) {
+    tok = argv[i]
+    if (tok == "--") break
+    bad = unknown_flag_in(tok)
+    if (bad != "") {
+      printf "Unknown flag: %s\n", bad > "/dev/stderr"
+      if (flags_hint != "") {
+        printf "Its flags: %s. Run '\''hyperframes %s --help'\'' for what each does.\n", flags_hint, cmd > "/dev/stderr"
+      }
+      exit 2
+    }
+  }
+
+  # Pass 2: guardSwallowedFlagValues (skip --no-* when peeking next, matching HyperFrames JS)
+  for (i = 1; i <= argc; i++) {
+    tok = argv[i]
+    if (tok == "--") break
+    sp = ownable_spelling(tok)
+    if (sp == "" || known_type[sp] != "string") continue
+    next_tok = ""
+    for (j = i + 1; j <= argc; j++) {
+      if (substr(argv[j], 1, 5) != "--no-") {
+        next_tok = argv[j]
+        break
+      }
+    }
+    if (next_tok == "" || next_tok == "--" || (can_name_flag(next_tok) && unknown_flag_in(next_tok) == "")) {
+      fname = (sp in canonical_name) ? canonical_name[sp] : sp
+      if (next_tok == "--") {
+        printf "Missing value for --%s: \"--\" ends option parsing here; pass one: --%s <value> or --%s=<value>\n", fname, fname, fname > "/dev/stderr"
+      } else if (next_tok == "") {
+        printf "Missing value for --%s: value \"undefined\" appears to have swallowed the next option; pass one: --%s <value> or --%s=<value>\n", fname, fname, fname > "/dev/stderr"
+      } else {
+        printf "Missing value for --%s: value \"%s\" appears to have swallowed the next option; pass one: --%s <value> or --%s=<value>\n", fname, next_tok, fname, fname > "/dev/stderr"
+      }
+      exit 2
+    }
+  }
+
+  # Pass 3: extract positional DIR and values without treating flag values as DIR
+  want_help = 0; scene = ""; out = ""; fps = "30"; start = ""; end = ""; at = ""
+  end_opts = 0
+  i = 1
+  while (i <= argc) {
+    tok = argv[i]
+    if (!end_opts && tok == "--") {
+      end_opts = 1; i++; continue
+    }
+    if (!end_opts && can_name_flag(tok)) {
+      val = ""; has_eq = 0
+      eq = index(tok, "=")
+      if (eq > 0) {
+        has_eq = 1
+        val = substr(tok, eq + 1)
+        head = substr(tok, 1, eq - 1)
+      } else {
+        head = tok
+      }
+      sp = ownable_spelling(head)
+      if (head == "-h" || head == "--help") want_help = 1
+      if (sp != "" && known_type[sp] == "string") {
+        if (!has_eq && i + 1 <= argc) {
+          i++
+          val = argv[i]
+        }
+        cname = canonical_name[sp]
+        if (cname == "output") out = val
+        else if (cname == "fps") fps = val
+        else if (cname == "start") start = val
+        else if (cname == "end") end = val
+        else if (cname == "at") at = val
+      }
+      i++; continue
+    }
+    if (scene == "") scene = tok
+    i++
+  }
+  if (scene == "") scene = "."
+  printf "HF_HELP=%d\n", want_help
+  printf "HF_SCENE=%s\n", sh_quote(scene)
+  printf "HF_OUT=%s\n", sh_quote(out)
+  printf "HF_FPS=%s\n", sh_quote(fps)
+  printf "HF_START=%s\n", sh_quote(start)
+  printf "HF_END=%s\n", sh_quote(end)
+  printf "HF_AT=%s\n", sh_quote(at)
+  printf "HF_FLAGS_LINE=%s\n", sh_quote(flags_hint)
+}
+'
+}
+
+cmd_tools_port() {
+  sub="$1"
+  shift
+  case "$sub" in
+    facts)
+      if [ $# -ne 0 ]; then
+        printf 'Unknown argument for engine facts: %s\n' "$1" >&2
+        exit 2
+      fi
+      ;;
+    build)
+      _plan=""; _out=""; _prev=""
+      while [ $# -gt 0 ]; do
+        case "$1" in
+          --plan)
+            [ $# -ge 2 ] || { printf 'build requires --plan <file>\n' >&2; exit 2; }
+            _plan="$2"; shift 2 ;;
+          --out)
+            [ $# -ge 2 ] || { printf 'build requires --out <dir>\n' >&2; exit 2; }
+            _out="$2"; shift 2 ;;
+          *)
+            printf 'Unknown argument for engine build: %s\n' "$1" >&2
+            exit 2 ;;
+        esac
+      done
+      if [ -z "$_plan" ] || [ -z "$_out" ]; then
+        printf 'usage: engine build --plan <file> --out <dir>\n' >&2
+        exit 2
+      fi
+      set -- --plan "$_plan" --out "$_out"
+      ;;
+  esac
+
+  hf_bin="${CGSM_HYPERFRAMES:-}"
+  if [ -z "$hf_bin" ]; then
+    hf_bin=$(command -v cgsm-hyperframes || true)
+  fi
+  if [ -z "$hf_bin" ] && [ -x "$SELF_DIR/../target/debug/cgsm-hyperframes" ]; then
+    hf_bin="$SELF_DIR/../target/debug/cgsm-hyperframes"
+  fi
+  if [ -z "$hf_bin" ] || [ ! -x "$hf_bin" ]; then
+    printf '{"type":"tag:corbet.ch,2026:cgs/refusal/unavailable","title":"unavailable","status":503,"detail":"cgsm-hyperframes binary not found for line stand-in"}\n' >&2
+    exit 1
+  fi
+
+  ver=$(json_version)
+  ff=$(find_ffmpeg)
+  tmp_eng=$(mktemp -d "${TMPDIR:-/tmp}/cgsm-line-engine.XXXXXX")
+  trap 'rm -rf "$tmp_eng"' EXIT HUP INT TERM
+  mkdir -p \
+    "$tmp_eng/engine/node_modules/.bin" \
+    "$tmp_eng/engine/node_modules/hyperframes" \
+    "$tmp_eng/browser/chrome-headless-shell/linux-1.0/linux64"
+  cp "$0" "$tmp_eng/engine/node_modules/.bin/hyperframes"
+  chmod 0755 "$tmp_eng/engine/node_modules/.bin/hyperframes"
+  cp "$OPTS_JSON" "$tmp_eng/engine/node_modules/.bin/options.json"
+  if [ -n "$ff" ]; then
+    printf '%s\n' "$ff" > "$tmp_eng/engine/node_modules/.bin/ffmpeg.path"
+  fi
+  printf '{"version":"%s"}\n' "$ver" > "$tmp_eng/engine/node_modules/hyperframes/package.json"
+  printf 'stub' > "$tmp_eng/browser/chrome-headless-shell/linux-1.0/linux64/chrome-headless-shell"
+
+  rc=0
+  CGSM_ENGINE="$tmp_eng" "$hf_bin" "$sub" "$@" || rc=$?
+  rm -rf "$tmp_eng"
+  trap - EXIT HUP INT TERM
+  exit "$rc"
+}
+
+read_scene_geometry() {
+  _html="$1/index.html"
+  SCENE_W=640; SCENE_H=360; SCENE_DUR=2; SCENE_STEP=1
+  if [ -f "$_html" ]; then
+    _mw=$(sed -n 's/.*data-width="\([0-9]*\)".*/\1/p' "$_html" | head -n 1)
+    _mh=$(sed -n 's/.*data-height="\([0-9]*\)".*/\1/p' "$_html" | head -n 1)
+    _md=$(sed -n 's/.*data-duration="\([0-9.]*\)".*/\1/p' "$_html" | head -n 1)
+    _ms=$(sed -n 's/.*__cgsmQuant.*\/ *\([0-9][0-9]*\)) \* \1.*/\1/p' "$_html" | head -n 1)
+    if [ -n "$_mw" ]; then SCENE_W="$_mw"; fi
+    if [ -n "$_mh" ]; then SCENE_H="$_mh"; fi
+    if [ -n "$_md" ]; then SCENE_DUR="$_md"; fi
+    if [ -n "$_ms" ] && [ "$_ms" -ge 1 ]; then SCENE_STEP="$_ms"; fi
+  fi
+}
+
+render_mp4() {
+  _ff="$1"; _w="$2"; _h="$3"; _fps="$4"; _dur="$5"; _step="$6"; _out="$7"
+  _dir=$(dirname "$_out")
+  [ "$_dir" = "." ] || mkdir -p "$_dir"
+  _vf="setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709,format=yuv420p"
+  if [ "${_step:-1}" -gt 1 ]; then
+    _step_fps=$(awk -v f="${_fps%%/*}" -v s="$_step" 'BEGIN { r = f / s; if (r < 1) r = 1; printf "%.6g", r }')
+    _vf="fps=${_step_fps},fps=${_fps%%/*},${_vf}"
+  fi
+  "$_ff" -hide_banner -nostdin -y -v error \
+    -f lavfi -i "testsrc2=size=${_w}x${_h}:rate=${_fps%%/*}:duration=${_dur}" \
+    -vf "$_vf" \
+    -c:v libx264 -preset ultrafast -color_range tv -color_primaries bt709 -color_trc bt709 -colorspace bt709 \
+    -threads 1 "$_out"
+}
+
+cmd_hf_sub() {
+  sub="$1"
+  shift
+  parsed=$(parse_hf_cli "$sub" "$@") || exit $?
+  eval "$parsed"
+
+  if [ "$HF_HELP" = "1" ]; then
+    ver=$(json_version)
+    printf 'hyperframes %s v%s\n\nOPTIONS\n  %s\n' "$sub" "$ver" "$HF_FLAGS_LINE"
+    exit 0
+  fi
+
+  HF_FFMPEG=$(find_ffmpeg)
+  export HF_SCENE HF_OUT HF_FPS HF_START HF_END HF_AT HF_FFMPEG
+  if [ -f "$SELF_DIR/test-$sub.sh" ]; then
+    sh "$SELF_DIR/test-$sub.sh" "$@"
+    exit $?
+  fi
+
+  case "$sub" in
+    check)
+      if [ -f "$HF_SCENE/index.html" ]; then
+        _html=$(cat "$HF_SCENE/index.html")
+        case "$_html" in
+          *'data-composition-id="main"'*'hf-seek'*) ;;
+          *)
+            printf '{"ok":false,"lint":{"findings":[{"severity":"error","code":"unadapted","message":"missing attributes"}]}}\n'
+            exit 1 ;;
+        esac
+      fi
+      printf '{"ok":true,"layout":{"findings":[]}}\n'
+      ;;
+    snapshot)
+      _ff=$(require_ffmpeg)
+      read_scene_geometry "$HF_SCENE"
+      _out="${HF_OUT:-.}"
+      _at="${HF_AT:-0}"
+      mkdir -p "$_out"
+      _old_ifs="$IFS"; IFS=','; set -- $_at; IFS="$_old_ifs"
+      for _t in "$@"; do
+        [ -n "$_t" ] || continue
+        _ts=$(awk -v x="$_t" 'BEGIN { v = (x * 1000.0 + (x >= 0 ? 0.5 : -0.5)); v = int(v) / 1000.0; if (v == 0) v = 0; printf "%.3f", v }' | sed -E 's/\.?0+$//')
+        "$_ff" -hide_banner -nostdin -y -v error -f lavfi -i "testsrc2=size=${SCENE_W}x${SCENE_H}" -frames:v 1 "$_out/at-${_ts}s.png"
+      done
+      ;;
+    render)
+      _ff=$(require_ffmpeg)
+      read_scene_geometry "$HF_SCENE"
+      _dur="$SCENE_DUR"
+      if [ -n "$HF_START" ] && [ -n "$HF_END" ]; then
+        _dur=$(awk -v s="$HF_START" -v e="$HF_END" 'BEGIN { d = e - s; if (d < 0.05) d = 0.05; printf "%.3f", d }')
+      fi
+      render_mp4 "$_ff" "$SCENE_W" "$SCENE_H" "${HF_FPS:-30}" "$_dur" "$SCENE_STEP" "${HF_OUT:-out.mp4}"
+      ;;
+  esac
+}
+
+if [ $# -lt 1 ]; then
+  exit 2
+fi
+
+case "$1" in
+  --version|-v)
+    json_version
+    ;;
+  --help|-h)
+    ver=$(json_version)
+    printf 'hyperframes v%s (stand-in)\n' "$ver"
+    ;;
+  facts|build)
+    cmd_tools_port "$@"
+    ;;
+  check|snapshot|render)
+    cmd_hf_sub "$@"
+    ;;
+  *)
+    printf 'Unknown command: %s\n' "$1" >&2
+    exit 2
+    ;;
+esac

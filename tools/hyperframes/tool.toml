@@ -1,0 +1,11 @@
+contract = 1
+name = "hyperframes"
+version = "0.10.78"
+license = "Apache-2.0"
+state = "ready"
+needs = ["bwrap", "chrome-headless-shell", "node"]
+kinds = ["motion.film"]
+
+[uses.further]
+
+[uses.less_far]

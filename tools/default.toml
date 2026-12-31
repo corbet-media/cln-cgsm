@@ -1,0 +1,5 @@
+contract = 1
+
+[kind."motion.film"]
+tool = "hyperframes"
+reason = "Draws deterministic HTML/CSS/JS scenes frame-by-frame inside a bwrap cage via headless Chromium."

@@ -1,0 +1,41 @@
+{
+  "contract": 1,
+  "order": "0194e162-0000-7000-8000-000000000301",
+  "kind": "motion.film",
+  "brief": {
+    "title": "Q3 latency headline",
+    "alt": {
+      "en": "Animated headline card showing p95 latency falling 48 percent in Q3."
+    },
+    "width": 640,
+    "height": 360,
+    "fps": 30,
+    "seconds": 2.0,
+    "poster": 1.5,
+    "scenes": [
+      { "id": "intro", "start": 0.0, "end": 2.0, "words": "Headline" }
+    ],
+    "cues": [
+      { "id": "stat-reveal", "at": 1.0, "words": "Show stat" }
+    ],
+    "words": {
+      "headline": "p95 fell 48%",
+      "subline": "Internal telemetry, Q1-Q3"
+    },
+    "program": {
+      "index.html": {
+        "text": "<!doctype html><html><body><div id=\"film\"><h1 id=\"t\"></h1></div><script src=\"words.js\"></script><script src=\"scene.js\"></script></body></html>"
+      },
+      "scene.js": {
+        "text": "const el = document.getElementById('t'); window.film = { seek(t) { const p = Math.min(1, Math.max(0, t / 1.0)); el.textContent = window.WORDS.headline; el.style.opacity = String(0.2 + 0.8 * p); el.style.transform = `translateY(${(1 - p) * 18}px)`; } };"
+      }
+    },
+    "rights": {
+      "holder": "House",
+      "license": "CC-BY-4.0",
+      "territories": ["001"],
+      "audience": "general"
+    }
+  },
+  "requestedAt": "2026-12-28T22:00:00.000Z[UTC]"
+}
