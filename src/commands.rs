@@ -388,7 +388,7 @@ pub fn order_of(
         "kind": KIND,
         "brief": brief,
         "inputs": inputs,
-        "requestedAt": format!("{}[Etc/UTC]", Instant::from_unix_ms(now.as_millis() as i64)),
+        "requestedAt": format!("{}[Etc/UTC]", Instant::from_unix_ms(now.as_millis() as i64)?),
     });
     if let Some(style) = style {
         order["style"] = json!(style);
